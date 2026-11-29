@@ -1,27 +1,7 @@
-import { Sparkles } from 'lucide-react';
 import { SITE } from '../../lib/site';
 import CopyEmailButton from '../controls/CopyEmailButton';
-import {
-  AzureIcon,
-  CSharpIcon,
-  DotNetIcon,
-  GitHubIcon,
-  LinkedInIcon,
-  MicrosoftIcon,
-  ReactIcon,
-  TypeScriptIcon,
-} from '../icons/BrandIcons';
-import { Badge } from '../ui/badge';
+import { GitHubIcon, LinkedInIcon, MicrosoftIcon } from '../icons/BrandIcons';
 import { Button } from '../ui/button';
-
-const toolkit = [
-  { label: 'React', icon: ReactIcon },
-  { label: 'TypeScript', icon: TypeScriptIcon },
-  { label: 'C#', icon: CSharpIcon },
-  { label: '.NET', icon: DotNetIcon },
-  { label: 'Azure', icon: AzureIcon },
-  { label: 'AI Agents', icon: Sparkles },
-];
 
 const Hero = () => (
   <section
@@ -54,20 +34,6 @@ const Hero = () => (
           systems that make the next problem easier.
         </p>
       </div>
-
-      <ul className="flex flex-wrap gap-2" aria-label="Core toolkit">
-        {toolkit.map(({ label, icon: Icon }) => (
-          <li key={label}>
-            <Badge
-              variant="secondary"
-              className="gap-1.5 border border-arc-cyan/20 bg-card/90 px-2.5 py-1 text-xs text-foreground"
-            >
-              <Icon aria-hidden="true" className="size-3.5 text-arc-cyan" />
-              {label}
-            </Badge>
-          </li>
-        ))}
-      </ul>
 
       <div className="flex w-full min-w-0 flex-wrap gap-3 sm:w-auto">
         <CopyEmailButton
@@ -114,7 +80,7 @@ const Hero = () => (
           aria-hidden="true"
           className="size-4 text-[#0078A3] dark:text-[#00BCF2]"
         />
-        Senior Software Engineer at Microsoft
+        Senior Software Engineer @ Microsoft
       </p>
     </div>
 

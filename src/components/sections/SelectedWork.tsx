@@ -135,7 +135,7 @@ const independentProjects: IndependentProject[] = [
   {
     id: 'steadlog',
     name: 'SteadLog',
-    badge: 'Web & Android',
+    badge: 'Web & Mobile',
     summary:
       'An all-in-one home maintenance logbook replacing fragmented spreadsheets and notes—tracking home systems, vehicles, appliances, service providers, receipts, and recurring upkeep across web and mobile.',
     href: SITE.steadLogUrl,
@@ -161,11 +161,10 @@ const SelectedWork = () => {
     <section id="work" aria-labelledby="work-heading" className="scroll-mt-24">
       <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-xl">
-          <p className="section-kicker">Selected work</p>
           <h2 id="work-heading" className="section-heading">
-            Product evidence, not a project inventory.
+            Selected work
           </h2>
-          <p className="mt-3 text-muted-foreground">
+          <p className="mt-2.5 text-muted-foreground">
             Azure product UX, end-to-end cloud tooling, and independent software
             shipped in the wild.
           </p>
@@ -282,14 +281,9 @@ const SelectedWork = () => {
 
       {visibleIndependent.length > 0 ? (
         <div className="mt-8 border-t border-arc-cyan/15 pt-8">
-          <div className="mb-5 flex items-baseline justify-between gap-4">
-            <div>
-              <p className="section-kicker">Independent &amp; open source</p>
-              <h3 className="mt-1.5 text-xl font-bold tracking-tight">
-                Software I build outside the day job
-              </h3>
-            </div>
-          </div>
+          <h3 className="mb-5 text-xl font-bold tracking-tight">
+            Independent &amp; open source
+          </h3>
 
           <div className="grid gap-5 md:grid-cols-2">
             {visibleIndependent.map((project) => (
@@ -333,9 +327,8 @@ const SelectedWork = () => {
       <div className="mt-8 border-t border-arc-cyan/15 pt-8">
         <div className="grid gap-6 lg:grid-cols-[0.75fr_1fr_1fr]">
           <div>
-            <p className="section-kicker">Earlier Azure work</p>
-            <h3 className="mt-1.5 text-xl font-bold tracking-tight">
-              Platform UX across product generations
+            <h3 className="text-xl font-bold tracking-tight">
+              Earlier Azure work
             </h3>
           </div>
           <div>
