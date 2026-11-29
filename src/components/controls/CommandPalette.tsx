@@ -328,7 +328,16 @@ const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
               />
               <input
                 ref={inputRef}
-                type="text"
+                type="search"
+                name="command-search"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="off"
+                spellCheck={false}
+                data-bwignore="true"
+                data-1p-ignore="true"
+                data-lpignore="true"
+                data-form-type="other"
                 role="combobox"
                 aria-expanded="true"
                 aria-controls={listboxId}
@@ -345,8 +354,8 @@ const CommandPalette = ({ open, onOpenChange }: CommandPaletteProps) => {
                   setActiveIndex(0);
                 }}
                 onKeyDown={handleInputKeyDown}
-                placeholder="Jump to a section, copy email, toggle theme..."
-                className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
+                placeholder="Jump to a section, run an action, or open a link..."
+                className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none [&::-webkit-search-cancel-button]:hidden"
               />
               <button
                 type="button"
