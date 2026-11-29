@@ -192,6 +192,12 @@ test.describe('command palette', () => {
     await expect(dialog).toBeVisible();
     const input = dialog.getByRole('combobox');
     await expect(input).toBeFocused();
+    await expect(input).toHaveAttribute('type', 'search');
+    await expect(input).toHaveAttribute('autocomplete', 'off');
+    await expect(input).toHaveAttribute('data-bwignore', 'true');
+    expect(
+      (await input.getAttribute('placeholder'))?.toLowerCase()
+    ).not.toContain('email');
 
     await input.fill('steadlog');
     await expect(
