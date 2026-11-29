@@ -154,26 +154,110 @@ test('still works when the browser blocks storage', async ({ page }) => {
   expect(errors).toEqual([]);
 });
 
-test.describe('boot sequence', () => {
-  test.use({ reducedMotion: 'no-preference' });
-
-  test('plays once per session', async ({ page }) => {
+test.describe('copy email CTA', () => {
+  test('copies the email address and announces inline confirmation', async ({
+    page,
+    context,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
     await page.goto('/');
-    const toast = page.getByText('Loading profile...');
-    await expect(toast).toBeAttached();
-    await expect(toast).not.toBeAttached();
 
-    await page.reload();
+    const heroCta = page.getByRole('button', {
+      name: /Have a hard problem\? Let's talk\./,
+    });
+    await heroCta.click();
+
+    await expect(
+      page.getByRole('button', { name: /Copied nicl9923@gmail\.com/ })
+    ).toBeVisible();
+    const clipboard = await page.evaluate(() => navigator.clipboard.readText());
+    expect(clipboard).toBe('nicl9923@gmail.com');
+  });
+});
+
+test.describe('command palette', () => {
+  test('opens via header trigger, filters commands, and restores focus on Escape', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    await page.goto('/');
+
+    const trigger = page.getByRole('button', {
+      name: /Open command menu/i,
+    });
+    await trigger.focus();
+    await trigger.click();
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    const input = dialog.getByRole('combobox');
+    await expect(input).toBeFocused();
+
+    await input.fill('steadlog');
+    await expect(
+      dialog.getByRole('option', { name: /SteadLog/ })
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole('option', { name: /Back to top/ })
+    ).not.toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).not.toBeVisible();
+    await expect(trigger).toBeFocused();
+  });
+
+  test('toggles theme from keyboard shortcut', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/');
     await page.waitForLoadState('networkidle');
-    // The toast would mount right after hydration; give it time to appear.
-    await page.waitForTimeout(500);
-    await expect(toast).not.toBeAttached();
+
+    await page.keyboard.press('Control+k');
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+
+    await dialog.getByRole('combobox').fill('toggle light');
+    await page.keyboard.press('Enter');
+
+    await expect(dialog).not.toBeVisible();
+    await expect(page.locator('html')).toHaveClass(/\bdark\b/);
+  });
+});
+
+test.describe('selected work interactions', () => {
+  test('filters projects by focus area and toggles UX craft notes', async ({
+    page,
+  }) => {
+    await page.goto('/');
+
+    await expect(
+      page.getByRole('heading', { name: 'Azure App Service Builder' })
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Azure SRE Agent' })
+    ).toBeVisible();
+
+    await page
+      .getByRole('group', { name: 'Filter selected work by focus' })
+      .getByRole('button', { name: 'AI systems' })
+      .click();
+
+    await expect(
+      page.getByRole('heading', { name: 'Azure SRE Agent' })
+    ).toBeVisible();
+    await expect(
+      page.getByRole('heading', { name: 'Azure App Service Builder' })
+    ).not.toBeVisible();
+
+    const notesSummary = page.locator('details.ux-notes summary').first();
+    await notesSummary.click();
+    const notesText = page.locator('details.ux-notes p').first();
+    await expect(notesText).toBeVisible();
   });
 });
 
 const isMenuOpen = (page: Page) =>
   page
-    .locator('details')
+    .locator('header details')
     .evaluate((node) => node instanceof HTMLDetailsElement && node.open);
 
 test.describe('mobile navigation', () => {
@@ -201,7 +285,7 @@ test.describe('mobile navigation', () => {
     await page.keyboard.press('Escape');
 
     expect(await isMenuOpen(page)).toBe(false);
-    await expect(page.locator('summary')).toBeFocused();
+    await expect(page.locator('header summary')).toBeFocused();
   });
 
   test('closes when the user taps outside it', async ({ page }) => {

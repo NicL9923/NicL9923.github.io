@@ -1,9 +1,13 @@
 // Renders the app to static HTML after `vite build` so crawlers, link
-// previews, and no-JS visitors get the full page. The client hydrates it.
-import { readFile, rm, writeFile } from 'node:fs/promises';
+// previews, and no-JS visitors get the full page. Also inlines the compiled
+// stylesheet and preloads the primary body font to remove render-blocking
+// round-trips before First Paint. The client hydrates the static markup.
+import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 
 const root = new URL('../', import.meta.url);
-const htmlFile = new URL('dist/index.html', root);
+const distDir = new URL('dist/', root);
+const assetsDir = new URL('dist/assets/', root);
+const htmlFile = new URL('index.html', distDir);
 const ssrDir = new URL('dist-ssr/', root);
 const marker = '<!--app-html-->';
 
@@ -33,10 +37,39 @@ if (typeof appHtml !== 'string' || !appHtml.includes('<h1')) {
 }
 
 // A replacer function, so "$" sequences in the markup are not patterns.
-await writeFile(
-  htmlFile,
-  template.replace(marker, () => appHtml)
+let outputHtml = template.replace(marker, () => appHtml);
+
+// Inline Vite's generated stylesheet to avoid a render-blocking CSS request.
+const cssLinkPattern =
+  /<link\s+rel="stylesheet"[^>]*href="(\/assets\/[^"]+\.css)"[^>]*>/g;
+const cssMatches = [...outputHtml.matchAll(cssLinkPattern)];
+for (const match of cssMatches) {
+  const [tag, href] = match;
+  if (!href) continue;
+  const cssPath = new URL(href.slice(1), distDir);
+  const cssText = await readFile(cssPath, 'utf8');
+  outputHtml = outputHtml.replace(tag, () => `<style>${cssText}</style>`);
+  await rm(cssPath, { force: true });
+}
+
+// Preload the primary sans variable font for fast text rendering.
+const assetFiles = await readdir(assetsDir);
+const primaryFont = assetFiles.find(
+  (file) =>
+    file.startsWith('plus-jakarta-sans-latin-wght-normal') &&
+    file.endsWith('.woff2')
 );
+if (primaryFont) {
+  const preloadTag = `<link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/${primaryFont}" />`;
+  outputHtml = outputHtml.replace(
+    '</head>',
+    () => `    ${preloadTag}\n  </head>`
+  );
+}
+
+await writeFile(htmlFile, outputHtml);
 await rm(ssrDir, { recursive: true, force: true });
 
-console.log(`Prerendered ${appHtml.length} characters into dist/index.html`);
+console.log(
+  `Prerendered ${appHtml.length} chars (inlined ${cssMatches.length} CSS bundle(s)) into dist/index.html`
+);

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    .bg { fill: #ffffff; stroke: #006a7c; stroke-opacity: 0.25; }
+    .fg { fill: #0d1117; }
+    .dot { fill: #006a7c; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #0d1117; stroke: #29c0df; stroke-opacity: 0.35; }
+      .fg { fill: #eef4fa; }
+      .dot { fill: #29c0df; }
+    }
+  </style>
+  <rect class="bg" x="2" y="2" width="60" height="60" rx="14" stroke-width="2" />
+  <text
+    x="30"
+    y="41"
+    text-anchor="middle"
+    font-family="system-ui, -apple-system, sans-serif"
+    font-size="26"
+    font-weight="800"
+    letter-spacing="-0.03em"
+    class="fg"
+  >NL<tspan class="dot">.</tspan></text>
+</svg>

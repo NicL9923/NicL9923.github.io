@@ -37,6 +37,22 @@ for (const colorScheme of ['light', 'dark'] as const) {
           result.nodes.map((node) => String(node.target[0]))
         );
       expect(await measureContrast(page, unresolved)).toEqual([]);
+
+      // Also scan the open command palette on desktop viewports.
+      if (viewport.name === 'desktop') {
+        await page.waitForLoadState('networkidle');
+        await page.keyboard.press('Control+k');
+        await expect(page.getByRole('dialog')).toBeVisible();
+        const paletteResults = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(
+          paletteResults.violations.map((violation) => ({
+            rule: violation.id,
+            targets: violation.nodes.map((node) => node.target.join(' ')),
+          }))
+        ).toEqual([]);
+      }
     });
   }
 }
