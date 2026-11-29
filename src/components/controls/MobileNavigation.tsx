@@ -1,4 +1,5 @@
 import { useEffect, useRef, type MouseEvent } from 'react';
+import { ChevronDown } from 'lucide-react';
 import { navSections } from '../../lib/navigation';
 
 const closeMenu = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -38,23 +39,25 @@ const MobileNavigation = () => {
   }, []);
 
   return (
-    <details ref={menuRef} className="relative ml-auto sm:hidden">
-      <summary className="flex min-h-10 cursor-pointer list-none items-center rounded-md border bg-background/80 px-3 text-sm font-medium shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
+    <details ref={menuRef} className="group relative ml-auto sm:hidden">
+      <summary className="flex min-h-10 cursor-pointer list-none items-center gap-1.5 rounded-md border bg-background/80 px-3 text-sm font-medium shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background [&::-webkit-details-marker]:hidden">
         Sections
-        <span aria-hidden="true" className="ml-2 text-arc-cyan">
-          ▾
-        </span>
+        <ChevronDown
+          aria-hidden="true"
+          className="size-3.5 text-arc-cyan transition-transform duration-150 group-open:rotate-180"
+          strokeWidth={2.2}
+        />
       </summary>
       <nav
         aria-label="Mobile navigation"
-        className="absolute top-[calc(100%+0.5rem)] right-0 z-50 grid min-w-44 overflow-hidden rounded-lg border border-arc-cyan/20 bg-background p-1 shadow-xl"
+        className="mobile-menu-panel absolute top-[calc(100%+0.5rem)] right-0 z-50 grid min-w-44 overflow-hidden rounded-lg border border-arc-cyan/20 bg-background/95 p-1 shadow-xl backdrop-blur-md"
       >
         {navSections.map(({ href, label }) => (
           <a
             key={href}
             href={href}
             onClick={closeMenu}
-            className="flex min-h-11 items-center rounded-md px-3 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+            className="flex min-h-11 items-center rounded-md px-3 text-sm text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
           >
             {label}
           </a>

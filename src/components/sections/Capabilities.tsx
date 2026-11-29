@@ -1,24 +1,26 @@
-import { FaCloud, FaCode, FaRobot } from 'react-icons/fa';
-import { Card } from '../ui/card';
+import { Bot, Cloud, Layers } from 'lucide-react';
 
 const capabilities = [
   {
+    index: '01',
     title: 'Front-end engineering depth',
     description:
-      'Complex React systems, product architecture, interaction design, state management, accessibility, and the details that make ambitious UX dependable.',
-    icon: FaCode,
+      'Complex React systems, interaction architecture, state management, accessibility, and the craft details that make ambitious interfaces feel effortless.',
+    icon: Layers,
   },
   {
+    index: '02',
     title: 'End-to-end cloud execution',
     description:
-      'A front-end specialist who can move through authentication, APIs, platform functionality, terminal experiences, and Azure delivery when the product needs it.',
-    icon: FaCloud,
+      'Moving across browser UX, terminal workflows, authentication, APIs, and Azure delivery whenever solving the user problem spans the stack.',
+    icon: Cloud,
   },
   {
+    index: '03',
     title: 'AI agent orchestration',
     description:
-      'Agent products and engineering systems that connect models to tools, context, tests, review loops, and the humans who need to trust the result.',
-    icon: FaRobot,
+      'Product interfaces and engineering harnesses that connect models to tools, context, verification loops, and the humans who need to trust them.',
+    icon: Bot,
   },
 ];
 
@@ -26,29 +28,36 @@ const Capabilities = () => (
   <section
     id="capabilities"
     aria-labelledby="capabilities-heading"
-    className="scroll-mt-24 sm:scroll-mt-6"
+    className="scroll-mt-24"
   >
-    <div className="mb-8 max-w-2xl">
+    <div className="mb-10 max-w-2xl">
       <p className="section-kicker">How I work</p>
       <h2 id="capabilities-heading" className="section-heading">
         Depth where it matters. Range where it helps.
       </h2>
     </div>
 
-    <div className="grid gap-4 md:grid-cols-3">
-      {capabilities.map(({ title, description, icon: Icon }) => (
-        <Card
+    <div className="grid gap-8 md:grid-cols-3 md:gap-10">
+      {capabilities.map(({ index, title, description, icon: Icon }) => (
+        <div
           key={title}
-          className="gap-4 border-arc-cyan/15 bg-card/80 p-6 backdrop-blur-sm"
+          className="border-t border-arc-cyan/25 pt-6 transition-colors hover:border-arc-cyan/50"
         >
-          <div className="flex size-10 items-center justify-center rounded-lg bg-arc-cyan/10 text-arc-cyan">
-            <Icon aria-hidden="true" />
+          <div className="mb-4 flex items-center justify-between">
+            <span className="font-mono text-xs font-bold tracking-[0.14em] text-arc-cyan tabular-nums">
+              {index}
+            </span>
+            <Icon
+              aria-hidden="true"
+              className="size-4.5 text-arc-cyan"
+              strokeWidth={1.75}
+            />
           </div>
-          <h3 className="text-lg font-bold">{title}</h3>
-          <p className="text-sm leading-relaxed text-muted-foreground">
+          <h3 className="text-lg font-bold tracking-tight">{title}</h3>
+          <p className="mt-2.5 text-sm leading-relaxed text-muted-foreground">
             {description}
           </p>
-        </Card>
+        </div>
       ))}
     </div>
   </section>

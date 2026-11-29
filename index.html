@@ -2,13 +2,14 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#ffffff" />
     <script>
       // Apply the saved or system theme before first paint. Matches
-      // next-themes (storage key "theme", class on <html>) in src/Root.tsx and
-      // the colors in src/components/controls/ThemeColorMeta.tsx.
+      // src/lib/theme.ts (storage key "theme", class on <html>, and
+      // theme-color meta values).
       (() => {
         let saved = null;
         try {
@@ -28,6 +29,14 @@
           .setAttribute('content', dark ? '#0d1117' : '#ffffff');
       })();
     </script>
+    <link
+      rel="preload"
+      as="image"
+      type="image/avif"
+      imagesrcset="/nicolas-layne-230.avif 230w, /nicolas-layne-460.avif 460w"
+      imagesizes="(min-width: 640px) 230px, 180px"
+      fetchpriority="high"
+    />
     <meta
       name="description"
       content="Nicolas Layne is a senior software engineer with deep front-end expertise, building end-to-end cloud products, AI orchestration systems, and developer tooling."
@@ -93,7 +102,8 @@
         },
         "sameAs": [
           "https://github.com/NicL9923",
-          "https://linkedin.com/in/nicolas-layne/"
+          "https://linkedin.com/in/nicolas-layne/",
+          "https://steadloghome.com/"
         ],
         "knowsAbout": [
           "Front-end engineering",

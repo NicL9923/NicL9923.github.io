@@ -1,12 +1,33 @@
-import { FaArrowRight, FaRobot, FaUsers } from 'react-icons/fa';
+import { Activity, BookOpen, Workflow } from 'lucide-react';
+
+const pillars = [
+  {
+    title: 'Agent-driven engineering harness',
+    description:
+      'As a core contributor, I help build our team’s agentic workflow system—covering automated PR review, issue triage, Playwright testing and screenshot verification, nightly refactors, and continuous test-case improvement.',
+    icon: Workflow,
+  },
+  {
+    title: 'AI-enabled on-call operations',
+    description:
+      'I set up and continually refine our team’s Azure SRE Agent for the on-call loop. Connecting telemetry, docs, code, email, and Teams context materially improves servicing speed and on-call quality of life.',
+    icon: Activity,
+  },
+  {
+    title: 'Docs and DevEx that compound velocity',
+    description:
+      'I treat documentation and developer experience as core engineering work: capture hard-won context, smooth the repeated paths, and give every engineer on the team higher confidence to ship.',
+    icon: BookOpen,
+  },
+];
 
 const TeamImpact = () => (
   <section
     id="multiplier"
     aria-labelledby="multiplier-heading"
-    className="scroll-mt-24 sm:scroll-mt-6"
+    className="scroll-mt-24"
   >
-    <div className="mb-8 max-w-3xl">
+    <div className="mb-10 max-w-3xl">
       <p className="section-kicker">Team multiplier</p>
       <h2 id="multiplier-heading" className="section-heading">
         The best systems raise the team&apos;s ceiling.
@@ -17,35 +38,16 @@ const TeamImpact = () => (
       </p>
     </div>
 
-    <div className="grid gap-4 md:grid-cols-3">
-      <article className="multiplier-card">
-        <FaRobot aria-hidden="true" />
-        <h3>Agent-driven engineering harness</h3>
-        <p>
-          As a core contributor, I help shape automated PR and issue workflows,
-          Playwright tests and screenshots, nightly refactors, and test-case
-          improvements into a practical team system.
-        </p>
-      </article>
-      <article className="multiplier-card">
-        <FaUsers aria-hidden="true" />
-        <h3>AI-enabled on-call operations</h3>
-        <p>
-          I set up and continue to refine our team&apos;s Azure SRE Agent for
-          the on-call loop. It works across telemetry, documentation, code,
-          email, and Teams messages, using context and tools to materially
-          improve servicing efficiency and on-call quality of life.
-        </p>
-      </article>
-      <article className="multiplier-card">
-        <FaArrowRight aria-hidden="true" />
-        <h3>Docs and DevEx that compound team velocity.</h3>
-        <p>
-          I treat documentation and developer experience as engineering
-          specialties: capture the hard-won context, smooth the repeated path,
-          and help the whole team move with more confidence.
-        </p>
-      </article>
+    <div className="grid gap-5 md:grid-cols-3">
+      {pillars.map(({ title, description, icon: Icon }) => (
+        <article key={title} className="multiplier-card">
+          <div className="mb-4 inline-flex size-9 items-center justify-center rounded-lg border border-arc-cyan/20 bg-arc-cyan/10 text-arc-cyan">
+            <Icon aria-hidden="true" className="size-4.5" strokeWidth={1.75} />
+          </div>
+          <h3>{title}</h3>
+          <p>{description}</p>
+        </article>
+      ))}
     </div>
   </section>
 );
