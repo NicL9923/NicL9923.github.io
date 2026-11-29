@@ -30,10 +30,9 @@ const Capabilities = () => (
     aria-labelledby="capabilities-heading"
     className="scroll-mt-24"
   >
-    <div className="mb-10 max-w-2xl">
-      <p className="section-kicker">How I work</p>
+    <div className="mb-8 max-w-2xl">
       <h2 id="capabilities-heading" className="section-heading">
-        Depth where it matters. Range where it helps.
+        How I work
       </h2>
     </div>
 

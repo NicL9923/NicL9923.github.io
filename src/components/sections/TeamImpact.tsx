@@ -27,12 +27,11 @@ const TeamImpact = () => (
     aria-labelledby="multiplier-heading"
     className="scroll-mt-24"
   >
-    <div className="mb-10 max-w-3xl">
-      <p className="section-kicker">Team multiplier</p>
+    <div className="mb-8 max-w-3xl">
       <h2 id="multiplier-heading" className="section-heading">
-        The best systems raise the team&apos;s ceiling.
+        Team impact
       </h2>
-      <p className="mt-3 text-muted-foreground">
+      <p className="mt-2.5 text-muted-foreground">
         Product delivery matters. So do the tools, operational loops, and shared
         context that let a team keep delivering.
       </p>
