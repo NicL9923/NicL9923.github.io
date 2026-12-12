@@ -7,15 +7,25 @@ An overview of my career of building things
 - **Framework**: React 19 with TypeScript 7
 - **Build Tool**: Vite 8
 - **UI Library**: shadcn/ui + Tailwind CSS
-- **Code Quality**: Oxlint, Oxfmt, Husky
+- **Code Quality**: Oxlint with tsrs type checks and React Compiler correctness rules, Oxfmt, Husky
 
 ## Development
 
-Use Node.js 24.22.2 or later in the 24 line, or 26.13.0 or later in the 26 line. Run `npm ci`, then `npm run lint` and `npm test`. Oxlint provides type-aware checks, powered by the tsrs type checker, and the React Compiler correctness rules.
+Use the CI version in [`.node-version`](.node-version) or another Node.js release allowed by [`engines.node`](package.json). If installation reports `EBADENGINE`, check the Node.js version in `npm version` as well as `node --version`. A system npm launcher can use a different runtime.
+
+```sh
+npm ci
+npx playwright install --only-shell chromium
+npm run format:check
+npm run lint
+npm test
+```
 
 `npm run build` type-checks with the TypeScript 7 compiler, builds the client, then prerenders the page into `dist/index.html` with `scripts/prerender.ts`. Crawlers, link previews, and visitors without JavaScript get the full content, and the browser hydrates it. `npm run dev` skips the prerender and renders on the client.
 
-`npm test` builds, then runs the Playwright suite in `tests/e2e` against `vite preview` on port 4391. It covers the static HTML, theme handling, navigation, and an axe WCAG 2.2 AA scan in both themes at desktop and mobile widths. The scan also measures contrast from pixels for text axe cannot judge, such as text on gradients. Run `npx playwright install chromium` once first.
+`npm test` builds, then runs the Playwright suite in `tests/e2e` against `vite preview` on port 4391. It covers the static HTML, theme handling, navigation, and an axe WCAG 2.2 AA scan in both themes at desktop and mobile widths. The scan also measures contrast from pixels for text axe cannot judge, such as text on gradients.
+
+To regenerate the social image offline, see [repo tools](.agents/tools/README.md).
 
 ## Deployment
 

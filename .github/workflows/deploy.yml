@@ -23,7 +23,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v7
         with:
-          node-version: 24.22.2
+          node-version-file: .node-version
           cache: npm
 
       - name: Install dependencies
@@ -39,7 +39,7 @@ jobs:
         run: npm run build
 
       - name: Install Playwright Chromium
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install --with-deps --only-shell chromium
 
       - name: End-to-end and accessibility tests
         run: npx playwright test
