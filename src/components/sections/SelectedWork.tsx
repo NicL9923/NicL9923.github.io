@@ -1,151 +1,44 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ArrowUpRight, ChevronDown } from 'lucide-react';
-import { SITE } from '../../lib/site';
+import {
+  accentBar,
+  caseStudies,
+  independentProjects,
+  filterOptions,
+  projectId,
+  projectCommands,
+  type FocusArea,
+} from '../../lib/projects';
 import { cn } from '../../lib/utils';
-
-type FocusArea = 'all' | 'frontend' | 'cloud' | 'ai';
-
-const filterOptions: Array<{ id: FocusArea; label: string }> = [
-  { id: 'all', label: 'All work' },
-  { id: 'frontend', label: 'Front-end depth' },
-  { id: 'cloud', label: 'End-to-end & cloud' },
-  { id: 'ai', label: 'AI systems' },
-];
-
-// Full class names so Tailwind generates them; each maps to a theme token.
-const accentBar = {
-  cyan: 'bg-arc-cyan',
-  green: 'bg-arc-green',
-  red: 'bg-arc-red',
-  yellow: 'bg-arc-yellow',
-} as const;
-
-interface CaseStudy {
-  id: string;
-  name: string;
-  status?: 'Current' | 'GA';
-  scope: string;
-  areas: Array<Exclude<FocusArea, 'all'>>;
-  challenge: string;
-  built: string;
-  outcome: string;
-  uxNotes: string;
-  accent: keyof typeof accentBar;
-  link?: { href: string; label: string };
-}
-
-const caseStudies: CaseStudy[] = [
-  {
-    id: 'app-service-revamp',
-    name: 'Azure App Service UX revamp',
-    status: 'Current',
-    scope: 'Core UX contributor · Azure Portal',
-    areas: ['frontend', 'ai'],
-    challenge:
-      'Modernizing Azure App Service—and challenging legacy Azure portal conventions—with a refreshed, developer-led design built from the perspective of engineers who live in these tools.',
-    built:
-      'Core contributor across navigation, global search, and a cross-view toolbelt for multitasking (such as keeping Log Stream handy across views), with deep ownership of the completely rethought Deployments experience. Paired with agent-driven engineering, continuously shipping performance, design polish, and previously hard-to-fund UX features like an in-portal file browser/editor replacing Kudu.',
-    outcome:
-      'Actively earning strong customer feedback for faster navigation, cleaner information hierarchy, and a noticeably more modern portal workflow.',
-    uxNotes:
-      'Redesigned Deployments from first principles to reduce blade hopping; paired the cross-view toolbelt with fast global search so debugging logs never forces you to lose context.',
-    accent: 'cyan',
-  },
-  {
-    id: 'app-service-builder',
-    name: 'Azure App Service Builder',
-    status: 'GA',
-    scope: 'Web UX · TUI · GitHub Auth',
-    areas: ['cloud', 'frontend'],
-    challenge:
-      'Creating an app-focused cloud deployment platform on Azure that takes developers smoothly from source code to a running app across browser and terminal.',
-    built:
-      'Built much of the web UX—including a major hand in the deployment experience with live site preview—an interactive terminal UI, and full-stack work spanning GitHub authentication and environment-variable management.',
-    outcome:
-      'Shipped to general availability as a cohesive developer workflow uniting browser UX, interactive TUI, and backend foundations.',
-    uxNotes:
-      'Designed tight feedback loops around deployment and live site preview while keeping browser and terminal workflows feeling like one unified product.',
-    accent: 'green',
-    link: {
-      href: SITE.appServiceBuilderDocsUrl,
-      label: 'Read the Azure App Service Builder overview',
-    },
-  },
-  {
-    id: 'sre-agent',
-    name: 'Azure SRE Agent',
-    scope: 'Product UX · Pre-preview',
-    areas: ['ai', 'frontend'],
-    challenge:
-      'Shaping an AI product for site reliability engineering from before private preview—turning complex autonomous capabilities into surfaces operators can inspect and steer.',
-    built:
-      'Led core UX surfaces: streaming chat with inline custom components, an agent skills editor with a built-in file browser/editor, connectors, incident metrics, Agent Spaces, and a custom multi-tenant Entra/MSAL portal—plus targeted backend fixes.',
-    outcome:
-      'Gave operators transparent, navigable product workflows to configure skills, monitor incidents, and work alongside streaming AI agents.',
-    uxNotes:
-      'Combined streaming prose with structured inline custom components without layout jitter, and made agent skills directly inspectable via a familiar file-tree and editor UX.',
-    accent: 'red',
-    link: {
-      href: SITE.sreAgentDocsUrl,
-      label: 'Read the Azure SRE Agent overview',
-    },
-  },
-  {
-    id: 'logic-apps-data-mapper',
-    name: 'Azure Logic Apps Data Mapper',
-    scope: 'Visual Canvas · React Flow · VS Code',
-    areas: ['frontend'],
-    challenge:
-      'A visual, web-based schema transformation tool with dense, intricate mapping interactions that had to work seamlessly in both the browser and VS Code.',
-    built:
-      'Worked on complex mapping and state management, custom React Flow layouting, reusable nested-tree components, standalone app maintenance, and bootstrapping the VS Code extension wrapper.',
-    outcome:
-      'Established reusable front-end foundations for a dense visual workflow shared cleanly across standalone and editor-hosted experiences.',
-    uxNotes:
-      'Kept deeply nested schema trees and custom React Flow graphs navigable and legible inside constrained VS Code webviews as well as full-screen browser tabs.',
-    accent: 'yellow',
-    link: {
-      href: SITE.logicAppsCommitsUrl,
-      label: 'Browse my open-source Logic Apps UX commits',
-    },
-  },
-];
-
-interface IndependentProject {
-  id: string;
-  name: string;
-  badge: string;
-  summary: string;
-  href: string;
-  linkLabel: string;
-  areas: Array<Exclude<FocusArea, 'all'>>;
-}
-
-const independentProjects: IndependentProject[] = [
-  {
-    id: 'wildbots',
-    name: 'WildBots (agent-interface)',
-    badge: 'Open Source',
-    summary:
-      'Self-hosted web and native iOS client plus multi-harness runtime (ACP, Codex, Claude Code) for personal and household AI assistants—with SQLite memory, skills, routines, custom MCP servers, and an encrypted login vault.',
-    href: SITE.wildBotsUrl,
-    linkLabel: 'Explore agent-interface on GitHub',
-    areas: ['ai', 'cloud', 'frontend'],
-  },
-  {
-    id: 'steadlog',
-    name: 'SteadLog',
-    badge: 'Web & Mobile',
-    summary:
-      'An all-in-one home maintenance logbook replacing fragmented spreadsheets and notes—tracking home systems, vehicles, appliances, service providers, receipts, and recurring upkeep across web and mobile.',
-    href: SITE.steadLogUrl,
-    linkLabel: 'Visit steadloghome.com',
-    areas: ['cloud', 'frontend'],
-  },
-];
 
 const SelectedWork = () => {
   const [focus, setFocus] = useState<FocusArea>('all');
+
+  useEffect(() => {
+    // Back, Forward and command jumps can target a card the filter unmounted.
+    const revealProject = () => {
+      const hash = window.location.hash;
+      if (
+        !projectCommands.some((item) => item.hash === hash) ||
+        document.getElementById(hash.slice(1))
+      )
+        return;
+      flushSync(() => setFocus('all'));
+      const heading = document.getElementById(hash.slice(1));
+      heading?.focus({ preventScroll: true });
+      heading?.scrollIntoView();
+    };
+    window.addEventListener('hashchange', revealProject);
+    return () => window.removeEventListener('hashchange', revealProject);
+  }, []);
+
+  const filterWork = (id: FocusArea) => {
+    if (projectCommands.some((item) => item.hash === window.location.hash)) {
+      window.history.replaceState(null, '', '#work');
+    }
+    setFocus(id);
+  };
 
   const visibleCaseStudies =
     focus === 'all'
@@ -158,7 +51,12 @@ const SelectedWork = () => {
       : independentProjects.filter((item) => item.areas.includes(focus));
 
   return (
-    <section id="work" aria-labelledby="work-heading" className="scroll-mt-24">
+    <section
+      id="work"
+      tabIndex={-1}
+      aria-labelledby="work-heading"
+      className="scroll-mt-24"
+    >
       <div className="mb-8 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-xl">
           <h2 id="work-heading" className="section-heading">
@@ -173,7 +71,7 @@ const SelectedWork = () => {
         <div
           role="group"
           aria-label="Filter selected work by focus"
-          className="flex shrink-0 flex-wrap gap-1.5 lg:flex-nowrap"
+          className="requires-js flex flex-wrap gap-1.5 lg:justify-end"
         >
           {filterOptions.map(({ id, label }) => {
             const active = focus === id;
@@ -182,7 +80,7 @@ const SelectedWork = () => {
                 key={id}
                 type="button"
                 aria-pressed={active}
-                onClick={() => setFocus(id)}
+                onClick={() => filterWork(id)}
                 className={cn(
                   'cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors',
                   active
@@ -201,7 +99,7 @@ const SelectedWork = () => {
         {visibleCaseStudies.map((project) => (
           <article
             key={project.id}
-            aria-labelledby={`project-${project.id}`}
+            aria-labelledby={projectId(project)}
             className="case-study group flex flex-col"
           >
             <div
@@ -211,11 +109,12 @@ const SelectedWork = () => {
                 accentBar[project.accent]
               )}
             />
-            <div className="flex items-start justify-between gap-4">
+            <div className="flex flex-wrap items-start justify-between gap-4">
               <div>
                 <h3
-                  id={`project-${project.id}`}
-                  className="text-xl font-bold tracking-tight text-balance"
+                  id={projectId(project)}
+                  tabIndex={-1}
+                  className="scroll-mt-28 text-xl font-bold tracking-tight text-balance"
                 >
                   {project.name}
                 </h3>
@@ -224,7 +123,7 @@ const SelectedWork = () => {
                 </p>
               </div>
               {project.status ? (
-                <span className="shrink-0 rounded-full border border-arc-cyan/25 bg-arc-cyan/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-arc-cyan">
+                <span className="max-w-full rounded-full text-center border border-arc-cyan/25 bg-arc-cyan/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-arc-cyan">
                   {project.status}
                 </span>
               ) : null}
@@ -289,17 +188,18 @@ const SelectedWork = () => {
             {visibleIndependent.map((project) => (
               <article
                 key={project.id}
-                aria-labelledby={`independent-${project.id}`}
-                className="flex flex-col rounded-xl border border-arc-cyan/15 bg-card p-6 transition-colors hover:border-arc-cyan/35"
+                aria-labelledby={projectId(project)}
+                className="flex min-w-0 flex-col rounded-xl border border-arc-cyan/15 bg-card p-6 max-[20rem]:p-3 transition-colors hover:border-arc-cyan/35"
               >
-                <div className="flex items-start justify-between gap-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
                   <h4
-                    id={`independent-${project.id}`}
-                    className="text-lg font-bold tracking-tight"
+                    id={projectId(project)}
+                    tabIndex={-1}
+                    className="scroll-mt-28 text-lg font-bold tracking-tight"
                   >
                     {project.name}
                   </h4>
-                  <span className="shrink-0 rounded-full border border-arc-cyan/25 bg-arc-cyan/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-arc-cyan">
+                  <span className="max-w-full rounded-full text-center border border-arc-cyan/25 bg-arc-cyan/10 px-2.5 py-0.5 font-mono text-xs font-semibold text-arc-cyan">
                     {project.badge}
                   </span>
                 </div>
@@ -324,33 +224,35 @@ const SelectedWork = () => {
         </div>
       ) : null}
 
-      <div className="mt-8 border-t border-arc-cyan/15 pt-8">
-        <div className="grid gap-6 lg:grid-cols-[0.75fr_1fr_1fr]">
-          <div>
-            <h3 className="text-xl font-bold tracking-tight">
-              Earlier Azure work
-            </h3>
-          </div>
-          <div>
-            <h4 className="font-bold">Azure Container Apps UX</h4>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Helped build the portal UX through its initial years, including
-              major work on Revision management, Containers, and Log stream.
-              Shared functionality across resource types such as Jobs and
-              Session Pools, with extensive experimentation and flighting.
-            </p>
-          </div>
-          <div>
-            <h4 className="font-bold">Earlier App Service UX</h4>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Built networking experiences including the overview and VNet
-              integration, helped develop the team&apos;s Playwright end-to-end
-              testing framework, and treated documentation as part of the
-              product engineering work.
-            </p>
+      {focus === 'all' && (
+        <div className="mt-8 border-t border-arc-cyan/15 pt-8">
+          <div className="grid gap-6 lg:grid-cols-[0.75fr_1fr_1fr]">
+            <div>
+              <h3 className="text-xl font-bold tracking-tight">
+                Earlier Azure work
+              </h3>
+            </div>
+            <div>
+              <h4 className="font-bold">Azure Container Apps UX</h4>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Helped build the portal UX through its initial years, including
+                major work on Revision management, Containers, and Log stream.
+                Shared functionality across resource types such as Jobs and
+                Session Pools, with extensive experimentation and flighting.
+              </p>
+            </div>
+            <div>
+              <h4 className="font-bold">Earlier App Service UX</h4>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Built networking experiences including the overview and VNet
+                integration, helped develop the team&apos;s Playwright
+                end-to-end testing framework, and treated documentation as part
+                of the product engineering work.
+              </p>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 };

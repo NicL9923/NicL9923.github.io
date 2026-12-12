@@ -14,47 +14,53 @@ const SiteHeader = ({ onOpenCommandPalette }: SiteHeaderProps) => {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
+    const sections = navSections.map(({ href }) => ({
+      href,
+      element: document.getElementById(href.slice(1)),
+    }));
+
+    const header = document.querySelector('header');
+    const update = () => {
       setScrolled(window.scrollY > 12);
-    };
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
-
-  useEffect(() => {
-    const sectionIds = navSections.map(({ href }) => href.slice(1));
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((el): el is HTMLElement => el !== null);
-    if (elements.length === 0) return undefined;
-
-    const ratios = new Map<string, number>();
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          ratios.set(entry.target.id, entry.intersectionRatio);
-        }
-        let bestId = '';
-        let bestRatio = 0;
-        for (const id of sectionIds) {
-          const ratio = ratios.get(id) ?? 0;
-          if (ratio > bestRatio) {
-            bestRatio = ratio;
-            bestId = id;
-          }
-        }
-        setActiveHref(bestId ? `#${bestId}` : '');
-      },
-      {
-        rootMargin: '-20% 0px -55% 0px',
-        threshold: [0, 0.1, 0.25, 0.5, 0.75, 1],
+      const atEnd =
+        window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 1;
+      const marker = Math.max(
+        header?.offsetHeight ?? 0,
+        window.innerHeight * 0.25
+      );
+      let current = '';
+      for (const { href, element } of sections) {
+        if (element && element.getBoundingClientRect().top <= marker)
+          current = href;
       }
-    );
+      // On tall screens the last two links can share the same scroll position.
+      const requested = sections.find(
+        ({ href }) => href === window.location.hash
+      );
+      const top = requested?.element?.getBoundingClientRect().top;
+      if (atEnd) {
+        current =
+          requested && top !== undefined && top >= 0 && top < window.innerHeight
+            ? requested.href
+            : sections[sections.length - 1].href;
+      }
+      setActiveHref(current);
+    };
 
-    elements.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('hashchange', update);
+    window.addEventListener('resize', update);
+    const observer = new ResizeObserver(update);
+    observer.observe(document.body);
+    observer.observe(document.documentElement);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('hashchange', update);
+      window.removeEventListener('resize', update);
+      observer.disconnect();
+    };
   }, []);
 
   return (
@@ -67,7 +73,7 @@ const SiteHeader = ({ onOpenCommandPalette }: SiteHeaderProps) => {
       )}
     >
       <div className="h-0.5 w-full rainbow-border" aria-hidden="true" />
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3.5 max-[20rem]:gap-1 max-[20rem]:px-2 sm:px-6 lg:px-8">
         <a
           href="#top"
           className="-m-2 rounded-md p-2 font-mono text-sm font-bold tracking-[0.16em] text-foreground transition-colors hover:text-arc-cyan"
@@ -110,7 +116,7 @@ const SiteHeader = ({ onOpenCommandPalette }: SiteHeaderProps) => {
         <button
           type="button"
           onClick={onOpenCommandPalette}
-          aria-label="Open command menu (Command K)"
+          aria-label="Open command menu (Command K or Control K)"
           className="hidden h-9 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background/80 px-3 font-mono text-xs text-muted-foreground shadow-xs transition-colors hover:border-arc-cyan/40 hover:text-foreground sm:inline-flex"
         >
           <Command aria-hidden="true" className="size-3.5" strokeWidth={1.8} />

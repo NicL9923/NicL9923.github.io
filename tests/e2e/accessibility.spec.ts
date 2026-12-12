@@ -40,7 +40,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
 
       // Also scan the open command palette on desktop viewports.
       if (viewport.name === 'desktop') {
-        await page.waitForLoadState('networkidle');
+        await expect(page.locator('html')).toHaveAttribute(
+          'data-ready',
+          'true'
+        );
         await page.keyboard.press('Control+k');
         await expect(page.getByRole('dialog')).toBeVisible();
         const paletteResults = await new AxeBuilder({ page })

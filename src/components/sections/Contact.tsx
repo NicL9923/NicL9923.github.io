@@ -3,17 +3,17 @@ import { SITE } from '../../lib/site';
 import CopyEmailButton from '../controls/CopyEmailButton';
 import { GitHubIcon, LinkedInIcon } from '../icons/BrandIcons';
 import { Button } from '../ui/button';
-import { Card, CardContent } from '../ui/card';
 
 const Contact = () => (
   <section
+    tabIndex={-1}
     id="contact"
     aria-labelledby="contact-heading"
     className="scroll-mt-24"
   >
-    <Card className="contact-card gap-0 overflow-hidden py-0">
+    <div className="contact-card overflow-hidden rounded-xl border bg-card text-card-foreground shadow-sm">
       <div className="h-0.5 rainbow-border" aria-hidden="true" />
-      <CardContent className="flex flex-col items-start justify-between gap-6 p-6 sm:p-8 md:flex-row md:items-center">
+      <div className="flex flex-col items-start justify-between gap-6 p-6 max-[20rem]:p-3 sm:p-8 md:flex-row md:items-center">
         <div className="max-w-xl">
           <h2
             id="contact-heading"
@@ -27,18 +27,14 @@ const Contact = () => (
           </p>
         </div>
 
-        <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:items-center sm:gap-2">
-          <CopyEmailButton
-            label={`Copy ${SITE.email}`}
-            size="lg"
-            className="w-full sm:w-auto"
-          />
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:shrink-0 sm:flex-row sm:items-center sm:gap-2">
+          <CopyEmailButton />
           <div className="flex items-center gap-2">
             <Button
               asChild
               variant="outline"
               size="icon-lg"
-              className="flex-1 bg-background/70 sm:flex-none"
+              className="flex-1 sm:flex-none"
             >
               <a
                 href={`mailto:${SITE.email}`}
@@ -56,7 +52,7 @@ const Contact = () => (
               asChild
               variant="outline"
               size="icon-lg"
-              className="flex-1 bg-background/70 sm:flex-none"
+              className="flex-1 sm:flex-none"
             >
               <a
                 href={SITE.githubUrl}
@@ -72,7 +68,7 @@ const Contact = () => (
               asChild
               variant="outline"
               size="icon-lg"
-              className="flex-1 bg-background/70 sm:flex-none"
+              className="flex-1 sm:flex-none"
             >
               <a
                 href={SITE.linkedinUrl}
@@ -86,8 +82,8 @@ const Contact = () => (
             </Button>
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </div>
+    </div>
   </section>
 );
 
