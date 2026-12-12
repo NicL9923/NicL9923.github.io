@@ -11,7 +11,7 @@ import SiteHeader from './components/SiteHeader';
 
 const navigate = (hash: string) => {
   // Native fragments preserve query parameters, history and CSS motion preferences.
-  window.location.hash = hash;
+  window.location.assign(hash);
 };
 
 const App = () => {

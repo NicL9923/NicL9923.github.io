@@ -119,7 +119,11 @@ test('finishing a clipboard request cannot close a new search', async ({
     });
   });
   await input.fill('copy email');
-  await page.keyboard.press('Enter');
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await page.keyboard.down('Enter');
+  await page.keyboard.up('Enter');
+  await expect(page).toHaveURL('/');
   await expect(page.locator('body')).toHaveAttribute(
     'data-copying',
     SITE.email
@@ -163,4 +167,21 @@ test('a failed clipboard write offers the address and a mail link', async ({
     `mailto:${SITE.email}`
   );
   await expect(page.locator('textarea')).toHaveCount(0);
+});
+
+test('project search includes focus areas and product aliases', async ({
+  page,
+}) => {
+  const input = await openPalette(page);
+  for (const [query, project] of [
+    ['mcp', 'WildBots'],
+    ['agent interface', 'WildBots'],
+    ['maintenance', 'SteadLog'],
+    ['ai', 'Azure SRE Agent'],
+  ] as const) {
+    await input.fill(query);
+    await expect(
+      page.getByRole('option').filter({ hasText: project })
+    ).toBeVisible();
+  }
 });

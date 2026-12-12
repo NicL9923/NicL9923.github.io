@@ -19,16 +19,12 @@ const SiteHeader = ({ onOpenCommandPalette }: SiteHeaderProps) => {
       element: document.getElementById(href.slice(1)),
     }));
 
-    const header = document.querySelector('header');
+    let marker = 0;
     const update = () => {
       setScrolled(window.scrollY > 12);
       const atEnd =
         window.scrollY + window.innerHeight >=
         document.documentElement.scrollHeight - 1;
-      const marker = Math.max(
-        header?.offsetHeight ?? 0,
-        window.innerHeight * 0.25
-      );
       let current = '';
       for (const { href, element } of sections) {
         if (element && element.getBoundingClientRect().top <= marker)
@@ -48,17 +44,26 @@ const SiteHeader = ({ onOpenCommandPalette }: SiteHeaderProps) => {
       setActiveHref(current);
     };
 
-    update();
+    const measure = () => {
+      const first = sections[0].element;
+      // A native jump stops at scroll-margin-top, even on a short viewport.
+      const margin = first
+        ? parseFloat(getComputedStyle(first).scrollMarginTop)
+        : 0;
+      marker = Math.max(margin + 1, window.innerHeight * 0.25);
+      update();
+    };
+    measure();
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('hashchange', update);
-    window.addEventListener('resize', update);
-    const observer = new ResizeObserver(update);
+    window.addEventListener('resize', measure);
+    const observer = new ResizeObserver(measure);
     observer.observe(document.body);
     observer.observe(document.documentElement);
     return () => {
       window.removeEventListener('scroll', update);
       window.removeEventListener('hashchange', update);
-      window.removeEventListener('resize', update);
+      window.removeEventListener('resize', measure);
       observer.disconnect();
     };
   }, []);

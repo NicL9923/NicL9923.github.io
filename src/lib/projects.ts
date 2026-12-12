@@ -111,6 +111,7 @@ interface IndependentProject {
   id: string;
   name: string;
   badge: string;
+  aliases: string;
   summary: string;
   href: string;
   linkLabel: string;
@@ -122,6 +123,7 @@ export const independentProjects: IndependentProject[] = [
     id: 'wildbots',
     name: 'WildBots (agent-interface)',
     badge: 'Open Source',
+    aliases: 'agent interface mcp oss repo',
     summary:
       'Self-hosted web and native iOS client plus multi-harness runtime (ACP, Codex, Claude Code) for personal and household AI assistants—with SQLite memory, skills, routines, custom MCP servers, and an encrypted login vault.',
     href: SITE.wildBotsUrl,
@@ -132,6 +134,7 @@ export const independentProjects: IndependentProject[] = [
     id: 'steadlog',
     name: 'SteadLog',
     badge: 'Web & Mobile',
+    aliases: 'home maintenance app',
     summary:
       'An all-in-one home maintenance logbook replacing fragmented spreadsheets and notes—tracking home systems, vehicles, appliances, service providers, receipts, and recurring upkeep across web and mobile.',
     href: SITE.steadLogUrl,
@@ -148,5 +151,10 @@ export const projectCommands = [...caseStudies, ...independentProjects].map(
     id: project.id,
     name: project.name,
     hash: '#' + projectId(project),
+    keywords: [
+      project.id.replace(/-/g, ' '),
+      ...project.areas,
+      'aliases' in project ? project.aliases : project.scope,
+    ].join(' '),
   })
 );

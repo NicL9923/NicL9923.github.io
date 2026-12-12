@@ -69,11 +69,11 @@ const commandsFor = ({ onNavigate, onCopy }: SessionProps): Command[] => [
     icon: Compass,
     run: () => onNavigate(href),
   })),
-  ...projectCommands.map(({ id, name, hash }) => ({
+  ...projectCommands.map(({ id, name, hash, keywords }) => ({
     id: `project-${id}`,
     group: 'Projects' as const,
     label: name,
-    keywords: `work ${id.replace(/-/g, ' ')}`,
+    keywords: `work ${keywords}`,
     icon: Code2,
     run: () => onNavigate(hash),
   })),
@@ -240,7 +240,7 @@ const PaletteSession = (props: SessionProps) => {
           setActiveIndex(filtered.length - 1);
           break;
         case 'Enter':
-          execute(active);
+          if (!event.repeat) execute(active);
           break;
         default:
           return;
@@ -386,16 +386,22 @@ const CommandPalette = ({
     null
   );
   const copyRequest = useRef(0);
+  const enterStartedInMenu = useRef(false);
 
   useEffect(() => {
     const shortcut = (event: globalThis.KeyboardEvent) => {
+      // Focus can return to the trigger before the user releases Enter.
+      if (event.key === 'Enter') {
+        if (!event.repeat) enterStartedInMenu.current = open;
+        else if (enterStartedInMenu.current || open) event.preventDefault();
+      }
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
         if (!event.repeat) onOpenChange(!open);
       }
     };
-    document.addEventListener('keydown', shortcut);
-    return () => document.removeEventListener('keydown', shortcut);
+    document.addEventListener('keydown', shortcut, true);
+    return () => document.removeEventListener('keydown', shortcut, true);
   }, [open, onOpenChange]);
 
   useEffect(() => {

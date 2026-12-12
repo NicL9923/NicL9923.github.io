@@ -69,7 +69,7 @@ const MobileNavigation = () => {
       </summary>
       <nav
         aria-label="Mobile navigation"
-        className="mobile-menu-panel absolute top-[calc(100%+0.5rem)] right-0 z-50 grid min-w-44 max-[20rem]:inset-x-2 max-[20rem]:min-w-0 overflow-hidden rounded-lg border border-arc-cyan/20 bg-background/95 p-1 shadow-xl backdrop-blur-md"
+        className="mobile-menu-panel absolute top-[calc(100%+0.5rem)] right-0 z-50 grid min-w-44 max-[20rem]:inset-x-2 max-[20rem]:min-w-0 max-h-[calc(100dvh-5.5rem)] overflow-y-auto overscroll-contain rounded-lg border border-arc-cyan/20 bg-background/95 p-1 shadow-xl backdrop-blur-md"
       >
         {navSections.map(({ href, label }) => (
           <a

@@ -11,7 +11,7 @@ const jump = async (page: Page, name: string) => {
   await expect(page.getByRole('dialog')).toBeHidden();
 };
 
-for (const height of [720, 1024]) {
+for (const height of [320, 720, 1024]) {
   test(`section jumps keep focus, history and current location at ${height}px height`, async ({
     page,
   }) => {
@@ -31,6 +31,11 @@ for (const height of [720, 1024]) {
     await expect(page.locator('#top')).toBeFocused();
     await jump(page, 'Jump to Work');
     await expect(page.locator('#work')).toBeFocused();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await jump(page, 'Jump to Work');
+    await expect(
+      page.getByRole('heading', { name: 'Selected work' })
+    ).toBeInViewport();
     await page.keyboard.press('Tab');
     await expect(page.getByRole('button', { name: 'All work' })).toBeFocused();
     await page.goBack();

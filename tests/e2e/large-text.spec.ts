@@ -47,3 +47,27 @@ for (const width of [320, 390]) {
     await checkBounds();
   });
 }
+
+test('the current section tracks the enlarged header offset', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
+  const nav = page.getByRole('navigation', { name: 'Primary navigation' });
+  const work = nav.getByRole('link', { name: 'Work' });
+  await work.click();
+  await expect(work).toHaveAttribute('aria-current', 'location');
+});
+
+test('mobile navigation can scroll to Contact in landscape', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto('/');
+  await page.getByText('Sections').click();
+  const menu = page.getByRole('navigation', { name: 'Mobile navigation' });
+  await expect(menu).toBeInViewport({ ratio: 0.99 });
+  await menu.getByRole('link', { name: 'Contact' }).click();
+  await expect(page.locator('#contact')).toBeFocused();
+});
