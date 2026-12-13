@@ -21,7 +21,7 @@ npm run lint
 npm test
 ```
 
-`npm run build` type-checks with the TypeScript 7 compiler, builds the client, then prerenders the page into `dist/index.html` with `scripts/prerender.ts`. Crawlers, link previews, and visitors without JavaScript get the full content, and the browser hydrates it. `npm run dev` skips the prerender and renders on the client.
+`npm run build` type-checks with `tsrs`, builds the client, then prerenders the page into `dist/index.html` with `scripts/prerender.ts`. Crawlers, link previews, and visitors without JavaScript get the full content, and the browser hydrates it. `npm run dev` skips the prerender and renders on the client.
 
 `npm test` builds, then runs the Playwright suite in `tests/e2e` against `vite preview` on port 4391. It covers the static HTML, theme handling, navigation, and an axe WCAG 2.2 AA scan in both themes at desktop and mobile widths. The scan also measures contrast from pixels for text axe cannot judge, such as text on gradients.
 
