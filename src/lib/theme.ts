@@ -1,87 +1,52 @@
-import { useSyncExternalStore } from 'react';
-
-export type ThemePreference = 'light' | 'dark' | 'system';
-export type ResolvedTheme = 'light' | 'dark';
+type ResolvedTheme = 'light' | 'dark';
+type ThemePreference = ResolvedTheme | 'system';
 
 const STORAGE_KEY = 'theme';
+const SYSTEM_QUERY = '(prefers-color-scheme: dark)';
 const THEME_COLORS: Record<ResolvedTheme, string> = {
   light: '#ffffff',
   dark: '#0d1117',
 };
 
-const listeners = new Set<() => void>();
-
-const notify = () => {
-  listeners.forEach((listener) => listener());
-};
-
 const readSavedTheme = (): ThemePreference => {
-  if (typeof window === 'undefined') return 'system';
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
-    if (saved === 'light' || saved === 'dark' || saved === 'system') {
-      return saved;
-    }
+    if (saved === 'light' || saved === 'dark') return saved;
   } catch {
-    // Storage blocked; treat as system preference.
+    // Storage blocked. Follow the system until the user chooses a theme.
   }
   return 'system';
 };
 
-const writeSavedTheme = (theme: ThemePreference) => {
-  if (typeof window === 'undefined') return;
-  try {
-    if (theme === 'system') {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } else {
-      window.localStorage.setItem(STORAGE_KEY, theme);
-    }
-  } catch {
-    // Storage blocked; keep the in-memory theme applied to the DOM.
-  }
+let preference: ThemePreference = 'system';
+let transition: ViewTransition | undefined;
+
+const resolveTheme = (): ResolvedTheme => {
+  if (preference !== 'system') return preference;
+  return window.matchMedia(SYSTEM_QUERY).matches ? 'dark' : 'light';
 };
 
-const getSystemTheme = (): ResolvedTheme => {
-  if (typeof window === 'undefined') return 'light';
-  return window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'dark'
-    : 'light';
-};
-
-export const resolveTheme = (preference: ThemePreference): ResolvedTheme =>
-  preference === 'system' ? getSystemTheme() : preference;
-
-export const getActiveDomTheme = (): ResolvedTheme => {
-  if (typeof document === 'undefined') return 'light';
-  return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
-};
-
-let currentPreference: ThemePreference = readSavedTheme();
-
-const applyDomTheme = (resolved: ResolvedTheme) => {
-  if (typeof document === 'undefined') return;
+const applyTheme = () => {
+  const resolved = resolveTheme();
   const root = document.documentElement;
-  root.classList.remove('light', 'dark');
-  root.classList.add(resolved);
+  root.classList.toggle('light', resolved === 'light');
+  root.classList.toggle('dark', resolved === 'dark');
   root.style.colorScheme = resolved;
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', THEME_COLORS[resolved]);
 };
 
-const onSystemThemeChange = () => {
-  if (currentPreference === 'system') {
-    applyDomTheme(getSystemTheme());
-    notify();
-  }
-};
-
-let mediaListening = false;
-const ensureMediaListener = () => {
-  if (mediaListening || typeof window === 'undefined') return;
-  mediaListening = true;
-  const media = window.matchMedia('(prefers-color-scheme: dark)');
-  media.addEventListener('change', onSystemThemeChange);
+export const watchSystemTheme = () => {
+  const media = window.matchMedia(SYSTEM_QUERY);
+  const onChange = () => {
+    if (preference === 'system') applyTheme();
+  };
+  media.addEventListener('change', onChange);
+  // The OS or stored preference may have changed since the pre-paint script.
+  preference = readSavedTheme();
+  applyTheme();
+  return () => media.removeEventListener('change', onChange);
 };
 
 interface TransitionOrigin {
@@ -90,70 +55,52 @@ interface TransitionOrigin {
 }
 
 export const setThemePreference = (
-  preference: ThemePreference,
+  next: ThemePreference,
   origin?: TransitionOrigin
 ) => {
-  currentPreference = preference;
-  writeSavedTheme(preference);
-  const nextResolved = resolveTheme(preference);
-
-  const reducedMotion =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  const startViewTransition =
-    typeof document !== 'undefined' &&
-    'startViewTransition' in document &&
-    typeof document.startViewTransition === 'function'
-      ? document.startViewTransition.bind(document)
-      : null;
+  preference = next;
+  try {
+    if (next === 'system') {
+      window.localStorage.removeItem(STORAGE_KEY);
+    } else {
+      window.localStorage.setItem(STORAGE_KEY, next);
+    }
+  } catch {
+    // The in-memory preference still applies when storage is blocked.
+  }
 
   if (
-    origin &&
-    !reducedMotion &&
-    startViewTransition &&
-    nextResolved !== getActiveDomTheme()
+    transition ||
+    !origin ||
+    typeof document.startViewTransition !== 'function' ||
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
   ) {
-    const root = document.documentElement;
-    const endRadius = Math.hypot(
-      Math.max(origin.x, window.innerWidth - origin.x),
-      Math.max(origin.y, window.innerHeight - origin.y)
-    );
-    root.style.setProperty('--theme-transition-x', `${origin.x}px`);
-    root.style.setProperty('--theme-transition-y', `${origin.y}px`);
-    root.style.setProperty('--theme-transition-r', `${endRadius}px`);
-    root.classList.add('theme-transitioning');
-
-    const transition = startViewTransition(() => {
-      applyDomTheme(nextResolved);
-      notify();
-    });
-    void transition.finished.finally(() => {
-      root.classList.remove('theme-transitioning');
-    });
+    transition?.skipTransition();
+    applyTheme();
     return;
   }
 
-  applyDomTheme(nextResolved);
-  notify();
+  const root = document.documentElement;
+  const endRadius = Math.hypot(
+    Math.max(origin.x, window.innerWidth - origin.x),
+    Math.max(origin.y, window.innerHeight - origin.y)
+  );
+  root.style.setProperty('--theme-transition-x', `${origin.x}px`);
+  root.style.setProperty('--theme-transition-y', `${origin.y}px`);
+  root.style.setProperty('--theme-transition-r', `${endRadius}px`);
+  root.classList.add('theme-transitioning');
+
+  // Skipping still runs the update callback, so it must read the latest choice.
+  transition = document.startViewTransition(applyTheme);
+  void transition.ready.catch(() => {
+    // A second toggle can skip the animation before the snapshot is ready.
+  });
+  void transition.finished.finally(() => {
+    root.classList.remove('theme-transitioning');
+    transition = undefined;
+  });
 };
 
 export const toggleTheme = (origin?: TransitionOrigin) => {
-  const next: ResolvedTheme = getActiveDomTheme() === 'dark' ? 'light' : 'dark';
-  setThemePreference(next, origin);
+  setThemePreference(resolveTheme() === 'dark' ? 'light' : 'dark', origin);
 };
-
-const subscribe = (listener: () => void) => {
-  ensureMediaListener();
-  listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-  };
-};
-
-export const useThemePreference = (): ThemePreference =>
-  useSyncExternalStore(
-    subscribe,
-    () => currentPreference,
-    () => 'system'
-  );

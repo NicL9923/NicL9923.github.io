@@ -123,7 +123,7 @@ test('hydrates without errors', async ({ page }) => {
   const errors = trackErrors(page);
   await page.emulateMedia({ colorScheme: 'light' });
   await page.goto('/');
-  await page.waitForLoadState('networkidle');
+  await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
   // A working theme toggle proves React attached to the prerendered markup.
   await page.getByRole('heading', { level: 1 }).waitFor();
   await page
@@ -215,7 +215,7 @@ test.describe('command palette', () => {
   test('toggles theme from keyboard shortcut', async ({ page }) => {
     await page.emulateMedia({ colorScheme: 'light' });
     await page.goto('/');
-    await page.waitForLoadState('networkidle');
+    await expect(page.locator('html')).toHaveAttribute('data-ready', 'true');
 
     await page.keyboard.press('Control+k');
     const dialog = page.getByRole('dialog');

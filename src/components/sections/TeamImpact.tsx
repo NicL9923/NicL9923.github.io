@@ -23,6 +23,7 @@ const pillars = [
 
 const TeamImpact = () => (
   <section
+    tabIndex={-1}
     id="multiplier"
     aria-labelledby="multiplier-heading"
     className="scroll-mt-24"

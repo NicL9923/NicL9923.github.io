@@ -19,7 +19,7 @@ const LightDarkModeToggle = () => (
     variant="outline"
     size="icon-lg"
     onClick={handleToggle}
-    className="cursor-pointer rounded-full bg-background/80 shadow-xs transition-transform duration-150 active:scale-95"
+    className="cursor-pointer transition-transform duration-150 active:scale-95"
   >
     <Moon aria-hidden="true" className="size-4 dark:hidden" strokeWidth={1.8} />
     <Sun

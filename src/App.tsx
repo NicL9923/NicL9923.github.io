@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import AmbientBackground from './components/AmbientBackground';
 import CommandPalette from './components/controls/CommandPalette';
 import Capabilities from './components/sections/Capabilities';
@@ -9,7 +9,19 @@ import TeamImpact from './components/sections/TeamImpact';
 import SiteFooter from './components/SiteFooter';
 import SiteHeader from './components/SiteHeader';
 
+const navigate = (hash: string) => {
+  // Native fragments preserve query parameters, history and CSS motion preferences.
+  window.location.assign(hash);
+};
+
 const App = () => {
+  useEffect(() => {
+    document.documentElement.dataset.ready = 'true';
+    return () => {
+      delete document.documentElement.dataset.ready;
+    };
+  }, []);
+
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   const openCommandPalette = useCallback(() => {
@@ -19,7 +31,7 @@ const App = () => {
   return (
     <>
       <AmbientBackground />
-      <div id="top" className="relative z-10 min-h-screen">
+      <div id="top" tabIndex={-1} className="relative z-10 min-h-screen">
         <a href="#main-content" className="skip-link">
           Skip to main content
         </a>
@@ -40,7 +52,11 @@ const App = () => {
         <SiteFooter />
       </div>
 
-      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+      <CommandPalette
+        onNavigate={navigate}
+        open={paletteOpen}
+        onOpenChange={setPaletteOpen}
+      />
     </>
   );
 };

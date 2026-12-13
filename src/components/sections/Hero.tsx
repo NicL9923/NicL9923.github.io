@@ -15,11 +15,12 @@ const Hero = () => (
         </p>
         <h1
           id="hero-heading"
-          className="max-w-3xl text-4xl font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl"
+          className="max-w-3xl text-4xl max-[20rem]:text-3xl font-extrabold tracking-tight text-balance sm:text-5xl lg:text-6xl"
         >
           Front-end depth.{' '}
           <span className="hero-accent">
-            <span className="whitespace-nowrap">End-to-end</span> execution.
+            <span className="inline-block max-w-full">End-to-end</span>{' '}
+            execution.
           </span>
         </h1>
       </div>
@@ -35,17 +36,13 @@ const Hero = () => (
         </p>
       </div>
 
-      <div className="flex w-full min-w-0 flex-wrap gap-3 sm:w-auto">
-        <CopyEmailButton
-          label="Have a hard problem? Let's talk."
-          size="lg"
-          className="h-auto min-h-10 w-full whitespace-normal px-5 py-2.5 text-center sm:w-auto sm:px-6"
-        />
+      <div className="flex w-full min-w-0 flex-wrap items-start gap-3 sm:w-auto">
+        <CopyEmailButton label="Have a hard problem? Let's talk." />
         <Button
           asChild
           variant="outline"
           size="lg"
-          className="min-w-0 flex-1 px-4 sm:flex-none sm:px-5"
+          className="flex-1 basis-28 sm:flex-none"
         >
           <a
             href={SITE.githubUrl}
@@ -61,7 +58,7 @@ const Hero = () => (
           asChild
           variant="outline"
           size="lg"
-          className="min-w-0 flex-1 px-4 sm:flex-none sm:px-5"
+          className="flex-1 basis-28 sm:flex-none"
         >
           <a
             href={SITE.linkedinUrl}

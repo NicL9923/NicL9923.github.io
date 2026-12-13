@@ -26,6 +26,7 @@ const capabilities = [
 
 const Capabilities = () => (
   <section
+    tabIndex={-1}
     id="capabilities"
     aria-labelledby="capabilities-heading"
     className="scroll-mt-24"

@@ -29,28 +29,31 @@ export async function measureContrast(
   const targets = await Promise.all(
     selectors.map(async (selector) => ({
       selector,
-      ...(await page
-        .locator(selector)
-        .first()
-        .evaluate((node) => {
-          const style = getComputedStyle(node);
-          const canvas = document.createElement('canvas');
-          canvas.width = canvas.height = 1;
-          const context = canvas.getContext('2d');
-          if (!context) throw new Error('No 2D canvas context');
-          context.fillStyle = style.color;
-          context.fillRect(0, 0, 1, 1);
-          const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
-          let alpha = a / 255;
-          for (let el: Element | null = node; el; el = el.parentElement) {
-            alpha *= Number(getComputedStyle(el).opacity);
-          }
-          return {
-            foreground: { rgb: [r, g, b] as Rgb, alpha },
-            fontSize: parseFloat(style.fontSize),
-            fontWeight: Number(style.fontWeight),
-          };
-        })),
+      ...(await page.locator(selector).evaluateAll((nodes, name) => {
+        if (nodes.length !== 1) {
+          throw new Error(
+            `Cannot measure contrast for "${name}": expected one element, found ${nodes.length}`
+          );
+        }
+        const [node] = nodes;
+        const style = getComputedStyle(node);
+        const canvas = document.createElement('canvas');
+        canvas.width = canvas.height = 1;
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error('No 2D canvas context');
+        context.fillStyle = style.color;
+        context.fillRect(0, 0, 1, 1);
+        const [r, g, b, a] = context.getImageData(0, 0, 1, 1).data;
+        let alpha = a / 255;
+        for (let el: Element | null = node; el; el = el.parentElement) {
+          alpha *= Number(getComputedStyle(el).opacity);
+        }
+        return {
+          foreground: { rgb: [r, g, b] as Rgb, alpha },
+          fontSize: parseFloat(style.fontSize),
+          fontWeight: Number(style.fontWeight),
+        };
+      }, selector)),
     }))
   );
 
@@ -63,39 +66,44 @@ export async function measureContrast(
   const failures: ContrastFailure[] = [];
   try {
     for (const target of targets) {
-      const boxes = await page
-        .locator(target.selector)
-        .first()
-        .evaluate((node) => {
-          node.scrollIntoView({ block: 'center', inline: 'nearest' });
-          const style = getComputedStyle(node);
-          const isInline = style.display === 'inline';
-          // Inline text: one box per line fragment. Blocks: the content box.
-          const rects = isInline
-            ? [...node.getClientRects()]
-            : [node.getBoundingClientRect()];
-          const edge = (side: 'Top' | 'Right' | 'Bottom' | 'Left') =>
-            isInline
-              ? 0
-              : parseFloat(style.getPropertyValue(`border-${side}-width`)) +
-                parseFloat(style.getPropertyValue(`padding-${side}`));
-          return rects
-            .map((rect) => {
-              const x = Math.max(0, rect.left + edge('Left'));
-              const y = Math.max(0, rect.top + edge('Top'));
-              return {
-                x,
-                y,
-                width:
-                  Math.min(window.innerWidth, rect.right - edge('Right')) - x,
-                height:
-                  Math.min(window.innerHeight, rect.bottom - edge('Bottom')) -
-                  y,
-              };
-            })
-            .filter((box) => box.width >= 1 && box.height >= 1);
+      const boxes = await page.locator(target.selector).evaluate((node) => {
+        node.scrollIntoView({
+          block: 'center',
+          inline: 'nearest',
+          behavior: 'instant',
         });
+        const style = getComputedStyle(node);
+        const isInline = style.display === 'inline';
+        // Inline text: one box per line fragment. Blocks: the content box.
+        const rects = isInline
+          ? [...node.getClientRects()]
+          : [node.getBoundingClientRect()];
+        const edge = (side: 'Top' | 'Right' | 'Bottom' | 'Left') =>
+          isInline
+            ? 0
+            : parseFloat(style.getPropertyValue(`border-${side}-width`)) +
+              parseFloat(style.getPropertyValue(`padding-${side}`));
+        return rects
+          .map((rect) => {
+            const x = Math.max(0, rect.left + edge('Left'));
+            const y = Math.max(0, rect.top + edge('Top'));
+            return {
+              x,
+              y,
+              width:
+                Math.min(window.innerWidth, rect.right - edge('Right')) - x,
+              height:
+                Math.min(window.innerHeight, rect.bottom - edge('Bottom')) - y,
+            };
+          })
+          .filter((box) => box.width >= 1 && box.height >= 1);
+      });
 
+      if (boxes.length === 0) {
+        throw new Error(
+          `Cannot measure contrast for "${target.selector}": no measurable pixels`
+        );
+      }
       let worst = Infinity;
       for (const clip of boxes) {
         const image = await page.screenshot({ clip });

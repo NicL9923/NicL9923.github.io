@@ -3,13 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <title>Nicolas Layne social preview</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap"
-      rel="stylesheet"
-    />
     <style>
+      @font-face {
+        font-family: 'Plus Jakarta Sans';
+        font-weight: 400 800;
+        src: url('../../node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2')
+          format('woff2');
+      }
+
       * {
         box-sizing: border-box;
         margin: 0;
@@ -21,7 +22,7 @@
         width: 1200px;
         height: 630px;
         overflow: hidden;
-        font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+        font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
       }
 
       body {

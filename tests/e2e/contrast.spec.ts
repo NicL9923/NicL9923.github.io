@@ -10,12 +10,26 @@ test.describe('measureContrast', () => {
         <p id="solid" style="color:#000">Solid black text</p>
         <p id="rgba" style="color:rgba(0,0,0,0.1)">Faint by alpha</p>
         <div style="opacity:0.1"><p id="opacity" style="color:#000">Faint by ancestor opacity</p></div>
+        <p id="hidden" hidden>No pixels</p>
       </body>`);
   });
 
   test('passes opaque text with enough contrast', async ({ page }) => {
     expect(await measureContrast(page, ['#solid'])).toEqual([]);
   });
+
+  for (const [selector, reason] of [
+    ['#solid, #rgba', 'expected one element, found 2'],
+    ['#missing', 'expected one element, found 0'],
+    ['#hidden', 'no measurable pixels'],
+  ]) {
+    test(`rejects unmeasured target ${selector}`, async ({ page }) => {
+      await expect(measureContrast(page, [selector])).rejects.toThrow(
+        `Cannot measure contrast for "${selector}": ${reason}`
+      );
+      await expect(page.locator('#solid')).toHaveCSS('color', 'rgb(0, 0, 0)');
+    });
+  }
 
   for (const id of ['rgba', 'opacity']) {
     test(`fails text made faint by ${id}`, async ({ page }) => {
