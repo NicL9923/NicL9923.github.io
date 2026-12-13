@@ -5,11 +5,11 @@
   "homepage": "https://nicolas.wildflowersranch.com/",
   "private": true,
   "engines": {
-    "node": "^24.22.2 || ^26.13.0"
+    "node": "^26.13.0"
   },
   "scripts": {
     "dev": "vite",
-    "build": "node node_modules/typescript/bin/tsc -p tsconfig.app.json && node node_modules/typescript/bin/tsc -p tsconfig.node.json && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.ts",
+    "build": "tsrs -p tsconfig.app.json --noEmit && tsrs -p tsconfig.node.json --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.ts",
     "test": "npm run build && playwright test",
     "preview": "vite preview",
     "render:social": "node .agents/tools/render-social-preview.mjs",
@@ -32,16 +32,16 @@
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.65.1",
     "@tailwindcss/vite": "4.3.3",
-    "@types/node": "24.19.2",
+    "@types/node": "26.6.12",
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.1.2",
     "husky": "^9.1.7",
     "lint-staged": "17.6.0",
-    "oxfmt": "0.75.0",
-    "oxlint": "1.94.0",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
     "tailwindcss": "4.3.3",
-    "tsrs": "0.25.0-ts7.1.0-beta",
+    "tsrs": "7.1.0-rc.4",
     "typescript": "7.0.2",
     "vite": "8.3.5"
   },
