@@ -4,8 +4,8 @@
   "extends": "./tsconfig.app.json",
   "compilerOptions": {
     "types": ["node"],
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
-    "target": "ES2022"
+    "lib": ["ES2026", "DOM", "DOM.Iterable"],
+    "target": "ES2026"
   },
   "include": ["scripts", "tests", "playwright.config.ts", "vite.config.ts"]
 }
